@@ -94,3 +94,49 @@ python src/q3_prevision_departs.py sam | Set-Content -Encoding utf8 resultats_q3
 ```
 
 L’option `--evaluation` affiche aussi les erreurs sur le total réseau.
+
+### Question 4 : La prévision tient-elle les jours particuliers ?
+
+On a pris le samedi et le dimanche comme cas particuliers, car la colonne `jour` permet de les repérer dans le fichier. Chaque total regroupe les trajets de la catégorie correspondante dans l’échantillon. Sans date, on ne peut pas isoler les jours fériés ou les événements. Pour tester la prévision les matins de pluie, il nous faudrait la météo par créneau, y compris quand aucun vélo ne part. Le fichier donne seulement la météo des trajets effectués.
+
+#### Comment nous avons testé la prévision
+
+Pour tester le samedi, on a mis de côté tous les trajets marqués `sam`. On a recalculé la régression et la part de chaque station à partir des six catégories restantes, puis comparé la prévision aux départs observés à 8 h le samedi. On a répété l’opération pour chaque catégorie. Recalculer aussi les parts par station évite d’utiliser les trajets qu’on essaie de prévoir. Pour voir ce que la distinction semaine/week-end apporte, on a comparé la régression à une prévision simple qui prend la moyenne des six totaux disponibles à chaque essai.
+
+#### Résultats à 8 h
+
+Le [CSV des résultats de la Q4](resultats_q4.csv) contient les sept essais, avec les erreurs sur le réseau et l’erreur moyenne par station.
+
+![Départs observés et prévus à 8 h pour chaque jour, avec le week-end mis en évidence.](departs_q4_observes_prevus.png)
+
+| Jour retiré | Départs observés | Départs estimés | Erreur absolue du modèle | Erreur absolue de la moyenne globale | Stations actives estimées à zéro |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lundi | 7 | 10,75 | 3,75 | 2,00 | 7 sur 7 |
+| Mardi | 11 | 9,75 | 1,25 | 2,67 | 9 sur 10 |
+| Mercredi | 11 | 9,75 | 1,25 | 2,67 | 8 sur 11 |
+| Jeudi | 8 | 10,50 | 2,50 | 0,83 | 6 sur 8 |
+| Vendredi | 13 | 9,25 | 3,75 | 5,00 | 10 sur 13 |
+| Samedi | 4 | 7,00 | 3,00 | 5,50 | 3 sur 4 |
+| Dimanche | 7 | 4,00 | 3,00 | 2,00 | 5 sur 7 |
+
+Le samedi, le modèle prévoit 7 départs pour 4 observés, soit **75 % de plus**. Le dimanche, il prévoit 4 départs pour 7 observés, soit **43 % de moins**. À chaque essai, il ne reste qu’une catégorie de week-end pour calculer la prévision. Le modèle reprend donc le total de l’autre catégorie. L’erreur moyenne est de **3 départs le week-end** et de **2,5 du lundi au vendredi**. Sur les sept essais, la régression améliore légèrement la moyenne globale (2,64 départs d’erreur contre 2,95), mais elle perd son avantage le dimanche.
+
+Par station, le résultat est plus fragile. On prévoit zéro départ pour **3 des 4 stations actives le samedi** et **5 des 7 le dimanche**. Elles n’avaient aucun départ à 8 h dans les catégories qui ont servi à calculer leurs parts. Sur les sept essais, on retrouve ce problème dans **48 des 60 couples station–jour** où l’on observe au moins un départ. L’erreur moyenne par station est d’environ 0,12 départ. Même une prévision à zéro partout aurait une erreur d’environ 0,06 sur ce critère, car la plupart des stations n’ont aucun départ observé un jour donné à 8 h. C’est pour cela qu’on regarde aussi combien de stations actives le modèle passe à côté.
+
+#### Conclusion
+
+Sur les deux cas de week-end qu’on a pu tester, la prévision est trop fragile pour organiser le rééquilibrage. Le modèle surestime le samedi de 3 départs et sous-estime le dimanche de 3. Surtout, il prévoit zéro départ dans 8 des 11 cas où une station a eu au moins un départ le samedi ou le dimanche. On garderait donc la prévision comme ordre de grandeur pour le réseau et on vérifierait le stock de vélos avant 8 h pour décider où envoyer les camionnettes.
+
+Ce constat porte sur le samedi et le dimanche. Sans dates ni indication sur les événements, on ne peut pas évaluer la prévision pour les jours fériés, les vacances scolaires ou les jours de grand événement.
+
+Pour exporter les sept essais depuis la racine du dépôt, avec Python et pandas, utiliser PowerShell.
+
+```powershell
+python src/q4_evaluation_prevision.py | Set-Content -Encoding utf8 resultats_q4.csv
+```
+
+Pour régénérer le graphique à partir du CSV, lancer le script Python avec pandas et Matplotlib installés dans l'envrionnement.
+
+```powershell
+python src/q4_graphique.py
+```
