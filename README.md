@@ -140,3 +140,64 @@ Pour régénérer le graphique à partir du CSV, lancer le script Python avec pa
 ```powershell
 python src/q4_graphique.py
 ```
+
+### Question 5 : Quels facteurs peuvent expliquer le non-renouvellement des abonnements ?
+
+#### Préparation et analyse des données
+
+Pour cette analyse, on a utilisé le fichier `abonnes_propres.csv`, qui contient 500 abonnés. La variable étudiée est `renouvele` : 1 signifie que l'abonné a renouvelé son abonnement et 0 qu'il ne l'a pas renouvelé.
+
+Sur les 500 abonnés, 385 ont renouvelé leur abonnement, soit 77 %, contre 115 non-renouvellements, soit 23 %.
+
+On a étudié le non-renouvellement selon plusieurs critères : l'ancienneté, le nombre de trajets par mois, les incidents signalés, la formule d'abonnement et la distance moyenne parcourue.
+
+Les résultats montrent notamment que le taux de départ est plus élevé chez les abonnés qui utilisent peu le service (32,35 % pour les moins actifs) et chez ceux ayant signalé deux incidents (51,22 %). Les abonnés mensuels présentent également un taux de départ supérieur aux abonnés annuels (26,43 % contre 21,67 %).
+
+#### Modèle de prédiction
+
+On a utilisé une régression logistique pour estimer la probabilité de renouvellement. Les données ont été séparées en deux parties : 80 % pour l'entraînement et 20 % pour le test.
+
+Le modèle obtient une accuracy de 0,80 et une AUC de 0,683. Cependant, avec le seuil par défaut de 0,50, il détecte seulement 3 des 23 abonnés qui n'ont pas renouvelé.
+
+On a donc testé plusieurs seuils pour améliorer la détection des départs. Avec un seuil de 0,40, le rappel atteint 26 % et la précision 60 %. Ce résultat améliore la détection, mais le modèle manque encore beaucoup de départs.
+
+#### Conclusion
+
+L'analyse montre que la faible utilisation du service et les incidents signalés sont associés à un risque de non-renouvellement plus élevé. La formule mensuelle présente également un taux de départ supérieur à la formule annuelle.
+
+La régression logistique permet d'obtenir une première estimation du risque de départ, mais ses performances restent limitées. Elle ne permet pas encore d'identifier efficacement tous les abonnés susceptibles de ne pas renouveler.
+
+Ces résultats peuvent servir de base à une réflexion sur les actions de fidélisation, notamment auprès des abonnés peu actifs ou ayant rencontré des incidents.
+
+### Question 6 : Combien d'abonnés faudrait-il solliciter pour en retenir la moitié, et à partir de quel coût cela ne vaut-il plus le coup ?
+
+#### Simulation de la campagne de fidélisation
+
+À partir des 500 abonnés étudiés, dont 115 n'ont pas renouvelé leur abonnement, on a utilisé une régression logistique avec une validation croisée en 5 parties pour estimer les probabilités de départ.
+
+Les abonnés ont ensuite été classés selon leur risque de non-renouvellement. D'après cette estimation, il faudrait contacter 176 abonnés pour repérer 50 % des départs observés.
+
+#### Simulation de la rentabilité
+
+Pour évaluer la rentabilité de la campagne, on a retenu deux hypothèses :
+- Valeur d'un abonné conservé : 120 €.
+- Taux de réussite de la campagne : 40 %.
+
+On a testé plusieurs coûts de contact :
+
+| Coût par contact | Nombre optimal de contacts | Gain net simulé |
+|---:|---:|---:|
+| 2 € | 467 | 4 538 € |
+| 5 € | 467 | 3 137 € |
+| 10 € | 257 | 1 366 € |
+| 15 € | 81 | 561 € |
+| 20 € | 22 | 232 € |
+| 30 € | 8 | 48 € |
+
+#### Conclusion
+
+La simulation montre que le nombre de contacts nécessaire pour repérer la moitié des départs est estimé à 176.
+
+Dans les scénarios testés, la campagne reste rentable même avec un coût de contact de 30 €, mais le gain net diminue fortement lorsque ce coût augmente.
+
+Ces résultats restent théoriques, car la valeur d'un abonné et le taux de réussite de la campagne sont des hypothèses et non des données réellement observées.
