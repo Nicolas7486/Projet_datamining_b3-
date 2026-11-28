@@ -141,63 +141,213 @@ Pour régénérer le graphique à partir du CSV, lancer le script Python avec pa
 python src/q4_graphique.py
 ```
 
-### Question 5 : Quels facteurs peuvent expliquer le non-renouvellement des abonnements ?
+# Question 5 : Un abonné annuel sur cinq ne renouvelle pas. Au bout de combien de temps et à quels signes peut-on le repérer ?
 
-#### Préparation et analyse des données
+## 1. Données et méthodes
 
-Pour cette analyse, on a utilisé le fichier `abonnes_propres.csv`, qui contient 500 abonnés. La variable étudiée est `renouvele` : 1 signifie que l'abonné a renouvelé son abonnement et 0 qu'il ne l'a pas renouvelé.
+Nous avons travaillé sur les **360 abonnés annuels** du fichier `abonnes_propres.csv`. Parmi eux, **78 n'ont pas renouvelé**, soit un taux de non-renouvellement de **21,7 %**. Cela correspond bien à environ un abonné sur cinq.
 
-Sur les 500 abonnés, 385 ont renouvelé leur abonnement, soit 77 %, contre 115 non-renouvellements, soit 23 %.
+Les 140 abonnés mensuels ont été exclus de cette analyse.
 
-On a étudié le non-renouvellement selon plusieurs critères : l'ancienneté, le nombre de trajets par mois, les incidents signalés, la formule d'abonnement et la distance moyenne parcourue.
+Pour répondre à la question, nous avons utilisé trois méthodes :
+- Les statistiques descriptives pour étudier le non-renouvellement selon l'ancienneté, l'utilisation du service et les incidents.
+- Le K-means pour regrouper les abonnés selon leurs caractéristiques.
+- Le KNN pour étudier si le comportement des abonnés permet d'estimer leur risque de départ.
 
-Les résultats montrent notamment que le taux de départ est plus élevé chez les abonnés qui utilisent peu le service (32,35 % pour les moins actifs) et chez ceux ayant signalé deux incidents (51,22 %). Les abonnés mensuels présentent également un taux de départ supérieur aux abonnés annuels (26,43 % contre 21,67 %).
+## 2. Au bout de combien de temps ?
 
-#### Modèle de prédiction
+Nous avons comparé le taux de non-renouvellement selon l'ancienneté des abonnés.
 
-On a utilisé une régression logistique pour estimer la probabilité de renouvellement. Les données ont été séparées en deux parties : 80 % pour l'entraînement et 20 % pour le test.
+| Ancienneté | Nombre d'abonnés | Non-renouvellement |
+|---|---:|---:|
+| 0 à 6 mois | 29 | 24 % |
+| 6 à 12 mois | 71 | 27 % |
+| 12 à 24 mois | 136 | 24 % |
+| 24 à 36 mois | 68 | 21 % |
+| 36 à 48 mois | 39 | 5 % |
+| 48 à 60 mois | 17 | 24 % |
 
-Le modèle obtient une accuracy de 0,80 et une AUC de 0,683. Cependant, avec le seuil par défaut de 0,50, il détecte seulement 3 des 23 abonnés qui n'ont pas renouvelé.
+![Non-renouvellement selon l'ancienneté](resultats/q5_anciennete.png)
 
-On a donc testé plusieurs seuils pour améliorer la détection des départs. Avec un seuil de 0,40, le rappel atteint 26 % et la précision 60 %. Ce résultat améliore la détection, mais le modèle manque encore beaucoup de départs.
+Les résultats ne montrent pas de période précise où les abonnés décident de partir. Le taux reste globalement proche de 21 à 27 %.
 
-#### Conclusion
+La tranche de 36 à 48 mois présente un taux plus faible (5 %), mais elle ne contient que 39 abonnés. Ce résultat doit donc être interprété avec prudence.
 
-L'analyse montre que la faible utilisation du service et les incidents signalés sont associés à un risque de non-renouvellement plus élevé. La formule mensuelle présente également un taux de départ supérieur à la formule annuelle.
+**L'ancienneté seule ne permet pas de repérer clairement les abonnés qui risquent de partir.**
 
-La régression logistique permet d'obtenir une première estimation du risque de départ, mais ses performances restent limitées. Elle ne permet pas encore d'identifier efficacement tous les abonnés susceptibles de ne pas renouveler.
+## 3. À quels signes peut-on repérer les départs ?
 
-Ces résultats peuvent servir de base à une réflexion sur les actions de fidélisation, notamment auprès des abonnés peu actifs ou ayant rencontré des incidents.
+Deux indicateurs ressortent de notre analyse.
 
-### Question 6 : Combien d'abonnés faudrait-il solliciter pour en retenir la moitié, et à partir de quel coût cela ne vaut-il plus le coup ?
+**Le nombre de trajets par mois**
 
-#### Simulation de la campagne de fidélisation
+| Trajets par mois | Non-renouvellement |
+|---|---:|
+| 4 ou moins | 29 % |
+| 5 à 8 | 23 % |
+| 9 à 13 | 18 % |
+| Plus de 13 | 14 % |
 
-À partir des 500 abonnés étudiés, dont 115 n'ont pas renouvelé leur abonnement, on a utilisé une régression logistique avec une validation croisée en 5 parties pour estimer les probabilités de départ.
+![Signes de non-renouvellement](resultats/q5_signes_depart.png)
 
-Les abonnés ont ensuite été classés selon leur risque de non-renouvellement. D'après cette estimation, il faudrait contacter 176 abonnés pour repérer 50 % des départs observés.
+On remarque que les abonnés qui utilisent peu le service renouvellent moins souvent. Le taux de non-renouvellement diminue lorsque le nombre de trajets augmente.
 
-#### Simulation de la rentabilité
+**Le nombre d'incidents signalés**
 
-Pour évaluer la rentabilité de la campagne, on a retenu deux hypothèses :
-- Valeur d'un abonné conservé : 120 €.
-- Taux de réussite de la campagne : 40 %.
+| Incidents | Non-renouvellement |
+|---|---:|
+| Aucun | 18 % |
+| 1 incident | 22 % |
+| 2 incidents ou plus | 48 % |
 
-On a testé plusieurs coûts de contact :
+Les abonnés ayant signalé au moins deux incidents présentent un taux de non-renouvellement beaucoup plus élevé (48 %). Cependant, ce groupe ne contient que 27 personnes.
+
+La distance moyenne parcourue ne semble pas être un indicateur important : elle reste proche de 2,7 km dans les différents groupes.
+
+## 4. Regroupement des abonnés avec K-means
+
+Nous avons testé plusieurs nombres de groupes, de 2 à 7. La silhouette reste autour de 0,24, ce qui indique que les groupes sont peu séparés.
+
+Nous avons choisi **4 groupes**, car ce découpage permet de comparer plus facilement les profils.
+
+| Groupe | Abonnés | Non-renouvellement | Ancienneté moyenne | Trajets/mois | Incidents moyens |
+|---|---:|---:|---:|---:|---:|
+| 1 | 95 | **34 %** | 16 mois | 6,9 | 1,27 |
+| 2 | 139 | 23 % | 16 mois | 6,8 | 0 |
+| 0 | 65 | 12 % | 44 mois | 7,8 | 0,38 |
+| 3 | 61 | **10 %** | 20 mois | 20,4 | 0,30 |
+
+![Profils d'abonnés avec K-means](resultats/q5_groupes_kmeans.png)
+
+Le groupe 1 présente le taux de non-renouvellement le plus élevé (34 %). Il regroupe des abonnés relativement récents qui signalent davantage d'incidents.
+
+À l'inverse, le groupe 3, qui utilise beaucoup le service, présente le taux de départ le plus faible (10 %).
+
+Ces profils confirment l'intérêt d'étudier l'utilisation du service et les incidents.
+
+## 5. Peut-on prédire les départs avec KNN ?
+
+Nous avons utilisé le KNN pour estimer le risque de départ de chaque abonné à partir de son ancienneté, de ses trajets, de la distance moyenne et des incidents.
+
+Nous avons testé plusieurs valeurs de k et comparé les résultats avec l'AUC (0,5 correspond au hasard et 1 à une prédiction parfaite).
+
+![Choix du nombre de voisins avec KNN](resultats/q5_knn_choix_k.png)
+
+Le meilleur résultat est obtenu avec **k = 30**, avec une AUC de **0,64**.
+
+Le résultat est meilleur que le hasard, mais la prédiction reste limitée. De plus, cette évaluation est réalisée sur les mêmes données que celles utilisées pour construire le classement. Elle donne donc une indication exploratoire et ne garantit pas les performances sur de nouveaux abonnés.
+
+## 6. Identification d'un groupe à risque
+
+Nous avons ensuite combiné les deux principaux signes :
+- 4 trajets par mois ou moins ;
+- 2 incidents signalés ou plus.
+
+Cette règle permet d'identifier **114 abonnés**, soit 32 % des abonnés annuels.
+
+- Dans ce groupe, le taux de non-renouvellement est de **31,58 %**.
+- Chez les autres abonnés, il est de **17,07 %**.
+
+![Comparaison du groupe à risque et des autres abonnés](resultats/q5_groupe_risque.png)
+
+Le groupe identifié présente donc un risque de départ plus élevé que les autres.
+
+## Conclusion de la question 5
+
+L'ancienneté ne permet pas de déterminer précisément quand un abonné risque de partir. En revanche, deux signes ressortent : **une faible utilisation du service et la répétition des incidents**.
+
+En combinant ces deux critères, nous identifions un groupe de 114 abonnés dont le taux de non-renouvellement est de 31,58 %, contre 17,07 % pour les autres.
+
+Ces résultats peuvent aider CityCycle à repérer les abonnés les plus à risque et à leur proposer une action de fidélisation avant leur échéance de renouvellement.
+
+Pour reproduire l'analyse :
+
+```powershell
+python src/q5_fidelisation.py
+```
+
+---
+
+# Question 6 : Combien d'abonnés faudrait-il solliciter pour en retenir la moitié, et à partir de quel coût cela ne vaut-il plus le coup ?
+
+## 1. Méthode
+
+Pour cette question, nous avons travaillé sur les **500 abonnés**, annuels et mensuels. Parmi eux, **115 n'ont pas renouvelé**.
+
+Nous avons utilisé le KNN pour classer les abonnés selon leur risque de départ. Le meilleur résultat est obtenu avec **k = 30**, avec une AUC de **0,64**.
+
+Nous avons ensuite classé les abonnés du plus risqué au moins risqué afin de simuler une campagne de contact.
+
+## 2. Combien d'abonnés faut-il solliciter ?
+
+Le classement permet de repérer la moitié des 115 départs historiques en contactant **194 abonnés sur 500**, soit environ **39 % de la clientèle**.
+
+Sans classement, un contact aléatoire nécessiterait environ 250 personnes pour atteindre le même nombre de départs en moyenne.
+
+![Courbe de gain de la campagne](resultats/q6_courbe_gain.png)
+
+Il faut cependant distinguer deux choses : repérer un abonné qui risque de partir ne signifie pas automatiquement réussir à le retenir. Cela dépend aussi de sa réaction à l'offre proposée.
+
+Nous avons donc étudié plusieurs taux de réussite possibles :
+
+| Taux de réussite de l'offre | Part des départs à repérer | Nombre d'abonnés à contacter |
+|---|---:|---:|
+| 100 % | 50 % | 194 (39 %) |
+| 80 % | 62 % | 233 (47 %) |
+| 60 % | 83 % | 354 (71 %) |
+| 50 % | 100 % | 496 (99 %) |
+| Moins de 50 % | Objectif impossible | — |
+
+Avec un taux de réussite de 40 %, notre objectif de retenir la moitié des abonnés qui seraient partis n'est pas atteignable selon cette simulation.
+
+Ces résultats sont théoriques : ils dépendent du taux de réussite supposé de l'offre.
+
+## 3. À partir de quel coût la campagne devient-elle moins intéressante ?
+
+Les données ne fournissent pas d'informations sur les coûts ou les revenus réels de CityCycle. Nous avons donc posé deux hypothèses :
+
+- Un abonné conservé représente une valeur économique de **120 €**.
+- Le taux de réussite de l'offre est fixé à **40 %**.
+
+Nous avons calculé le gain net pour différents coûts de contact :
+
+**Gain net = (120 € × 40 % × nombre de départs repérés) − (coût du contact × nombre de contacts)**
+
+Pour chaque coût, nous avons recherché le nombre de contacts qui donne le meilleur gain net.
 
 | Coût par contact | Nombre optimal de contacts | Gain net simulé |
 |---:|---:|---:|
-| 2 € | 467 | 4 538 € |
-| 5 € | 467 | 3 137 € |
-| 10 € | 257 | 1 366 € |
-| 15 € | 81 | 561 € |
-| 20 € | 22 | 232 € |
-| 30 € | 8 | 48 € |
+| 2 € | 496 | 4 528 € |
+| 5 € | 496 | 3 040 € |
+| 10 € | 241 | 1 190 € |
+| 15 € | 68 | 516 € |
+| 20 € | 39 | 276 € |
+| 30 € | 1 | 18 € |
 
-#### Conclusion
+![Rentabilité selon le coût d'un contact](resultats/q6_rentabilite.png)
 
-La simulation montre que le nombre de contacts nécessaire pour repérer la moitié des départs est estimé à 176.
+Avec ces hypothèses, le coût maximal par contact pour atteindre l'objectif de repérer la moitié des départs est d'environ **14,35 €**.
 
-Dans les scénarios testés, la campagne reste rentable même avec un coût de contact de 30 €, mais le gain net diminue fortement lorsque ce coût augmente.
+Au-delà de ce montant, il devient plus intéressant de réduire le nombre de contacts et de cibler uniquement les abonnés présentant le risque de départ le plus élevé.
 
-Ces résultats restent théoriques, car la valeur d'un abonné et le taux de réussite de la campagne sont des hypothèses et non des données réellement observées.
+À 30 € par contact, le modèle ne recommande plus de contacter qu'un seul abonné.
+
+Ce seuil dépend directement des hypothèses économiques. Par exemple :
+- Avec une valeur de 240 € par abonné conservé, le seuil serait environ deux fois plus élevé.
+- Avec une valeur de 60 €, il serait environ deux fois plus faible.
+
+## Conclusion de la question 6
+
+Notre classement KNN permet de repérer la moitié des départs historiques en contactant **194 abonnés, soit 39 % de la clientèle**.
+
+Cependant, pour réellement retenir la moitié des abonnés qui risquent de partir, il faut aussi tenir compte du taux de réussite de l'offre. Avec un taux de réussite de 40 %, cet objectif n'est pas atteignable dans notre simulation.
+
+Enfin, avec une valeur estimée de 120 € par abonné conservé et un taux de réussite de 40 %, le coût maximal pour atteindre l'objectif de repérage est d'environ **14,35 € par contact**.
+
+Ces résultats restent théoriques, car la valeur économique d'un abonné et le taux de réussite de l'offre sont des hypothèses. Ils devront être remplacés par des données réelles pour prendre une décision commerciale.
+
+Pour reproduire la simulation :
+
+```powershell
+python src/q6_simulation.py
+```
