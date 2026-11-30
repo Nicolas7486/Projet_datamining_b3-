@@ -438,3 +438,59 @@ Pour reproduire cette analyse :
 ```bash
 python3 src/q7_typologie_stations.py
 ```
+### Question 8 : Comment mieux répartir les vélos selon les types de stations ?
+
+Pour cette question, nous avons repris les trois groupes de stations trouvés dans la question 7. Nous avons comparé le nombre de départs et d'arrivées à chaque heure pour voir où se trouvent les déséquilibres.
+
+Nous avons calculé le solde avec cette formule :
+
+**Solde = Arrivées − Départs**
+
+- Si le solde est positif, il y a plus d'arrivées que de départs.
+- S'il est négatif, il y a plus de départs que d'arrivées.
+
+#### Résultats
+
+| Cluster | Type de station | Heure | Arrivées | Départs | Solde |
+|---|---|---:|---:|---:|---:|
+| 0 | Bureaux | 13 h | 21 | 11 | +10 |
+| 1 | Gares | 19 h | 8 | 2 | +6 |
+| 2 | Résidentiel | 13 h | 13 | 21 | -8 |
+
+#### Interprétation
+
+On remarque que les besoins ne sont pas les mêmes selon les stations :
+
+- **Cluster 0 – Bureaux :** à 13 h, il y a plus d'arrivées que de départs (+10).
+- **Cluster 1 – Gares :** à 19 h, les arrivées sont également plus nombreuses (+6).
+- **Cluster 2 – Résidentiel :** à 13 h, il y a plus de départs que d'arrivées (-8).
+
+#### Conclusion
+
+Cette analyse montre que les déséquilibres changent selon le type de station et l'heure. Il serait donc intéressant d'adapter le rééquilibrage en fonction de ces périodes, par exemple en apportant des vélos dans les zones résidentielles avant les heures où les départs sont nombreux.
+
+Cependant, pour savoir exactement combien de vélos déplacer, il faudrait aussi connaître le nombre de vélos disponibles dans chaque station.
+### Question 9 : Où faudrait-il ajouter des stations pour mieux répondre aux besoins des utilisateurs ?
+
+Pour cette question, nous avons créé des cartes pour visualiser les stations et comparer les départs et les arrivées selon les quartiers. Nous avons étudié quatre types de zones : les bureaux, les quartiers résidentiels, les universités et les gares.
+
+#### Résultats
+
+| Type de quartier | Nombre de stations | Départs | Arrivées | Total des trajets |
+|---|---:|---:|---:|---:|
+| Bureaux | 51 | 275 | 250 | 525 |
+| Résidentiel | 39 | 178 | 201 | 379 |
+| Université | 29 | 155 | 155 | 310 |
+| Gare | 21 | 92 | 94 | 186 |
+
+#### Interprétation
+
+On remarque que les quartiers de bureaux enregistrent le plus grand nombre de trajets, avec 525 au total. Les zones résidentielles arrivent en deuxième position avec 379 trajets.
+
+Les universités ont le plus grand nombre de trajets par station en moyenne, avec environ 10,69 trajets par station. Cela montre que ces zones sont également très fréquentées.
+
+#### Conclusion
+
+Cette analyse permet de mieux comprendre les besoins selon les quartiers. Les zones de bureaux ont le volume de trajets le plus élevé, tandis que les universités présentent une activité importante par station.
+
+Ces résultats peut aider à réfléchir à l'amélioration du réseau Cependant, pour décider exactement où installer de nouvelles stations, il faudrait aussi étudier les zones qui sont encore mal desservies et les emplacements disponibles.
