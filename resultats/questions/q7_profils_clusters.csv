@@ -1,0 +1,4 @@
+Cluster,nombre_stations,capacite_moyenne,altitude_moyenne,interventions_moyennes,departs_moyens,arrivees_moyennes,quartier_dominant
+0,56,20.14,73.48,3.75,4.79,5.75,bureaux
+1,14,17.57,62.93,13.29,5.0,3.86,gare
+2,70,24.11,37.91,4.51,5.17,4.63,résidentiel
