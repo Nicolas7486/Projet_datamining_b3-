@@ -13,14 +13,14 @@ trajets = pd.read_csv("data/processed/trajets_propres.csv")
 print("Nombre de stations :", len(stations))
 print("Nombre de trajets :", len(trajets))
 
-# Calcul du nombre de départs et d'arrivées pour chaque station
+# Calcul du nombre de départs et d'arrives pour chaque station
 departures = trajets["station_depart"].value_counts()
 arrivals = trajets["station_arrivee"].value_counts()
 
 stations["nb_depart"] = stations["station_id"].map(departures).fillna(0)
 stations["nb_arrivee"] = stations["station_id"].map(arrivals).fillna(0)
 
-# Choix des variables utilisées pour regrouper les stations
+# Choix des variables utilisés pour regrouper les stations
 variables = [
     "capacite",
     "altitude_m",
@@ -51,7 +51,7 @@ k_optimal = max(scores, key=scores.get)
 
 print("\nNombre de groupes retenu :", k_optimal)
 
-# Regroupement final des stations
+# Regroupement finals des stations
 kmeans = KMeans(n_clusters=k_optimal, random_state=42, n_init=10)
 stations["Cluster"] = kmeans.fit_predict(X_scaled)
 
