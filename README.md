@@ -351,3 +351,90 @@ Pour reproduire la simulation :
 ```powershell
 python src/q6_simulation.py
 ```
+
+# Question 7 : Les 140 stations sont-elles toutes identiques ? Combien de types de stations existe-t-il réellement et qu'est-ce qui les caractérise ?
+
+## 1. Méthode
+
+Pour cette question, nous avons étudié les **140 stations** du réseau City Cycle afin d'identifier leurs différences de fonctionnement.
+
+Nous avons utilisé l'algorithme **K-Means**, qui permet de regrouper les stations ayant des caractéristiques similaires.
+
+Pour réaliser cette classification, nous avons pris en compte cinq variables :
+
+- La capacité de la station.
+- Son altitude.
+- Le nombre d'interventions par mois.
+- Le nombre de départs.
+- Le nombre d'arrivées.
+
+Le nombre de départs et d'arrivées a été calculé à partir des 700 trajets disponibles.
+
+Nous avons ensuite normalisé les variables pour qu'elles aient le même poids dans le calcul des groupes.
+
+Enfin, nous avons testé plusieurs nombres de clusters, de 2 à 7, en utilisant le score de silhouette pour comparer les résultats.
+
+Le meilleur résultat est obtenu avec **3 clusters**, avec un score de silhouette de **0,189**.
+
+## 2. Combien de types de stations existe-t-il ?
+
+L'analyse permet de distinguer **3 grands types de stations** parmi les 140 stations étudiées.
+
+| Cluster | Nombre de stations | Quartier dominant |
+|---|---:|---|
+| Cluster 0 | 56 | Bureaux |
+| Cluster 1 | 14 | Gare |
+| Cluster 2 | 70 | Résidentiel |
+
+## 3. Qu'est-ce qui caractérise chaque type de station ?
+
+**Cluster 0 : Stations des quartiers de bureaux (56 stations)**
+
+Ces stations ont une capacité moyenne de 20,14 places et une altitude moyenne de 73,48 m.
+
+Elles enregistrent en moyenne 4,79 départs et 5,75 arrivées. Elles présentent donc légèrement plus d'arrivées que de départs.
+
+**Cluster 1 : Stations proches des gares (14 stations)**
+
+Ces stations se distinguent principalement par leur nombre élevé d'interventions, avec une moyenne de **13,29 interventions par mois**.
+
+Leur capacité moyenne est de 17,57 places. Elles enregistrent 5 départs et 3,86 arrivées en moyenne.
+
+**Cluster 2 : Stations des quartiers résidentiels (70 stations)**
+
+Ce groupe représente la moitié des stations étudiées.
+
+Il possède la capacité moyenne la plus élevée, avec **24,11 places**, et une altitude moyenne de 37,91 m.
+
+Ces stations enregistrent en moyenne 5,17 départs et 4,63 arrivées.
+
+## 4. Comparaison des méthodes
+
+Nous avons également testé une deuxième méthode en ajoutant le type de quartier parmi les variables utilisées pour le clustering.
+
+Les résultats obtenus sont les suivants :
+
+| Méthode | Nombre de clusters | Score silhouette |
+|---|---:|---:|
+| Sans le type de quartier | 3 | 0,189 |
+| Avec le type de quartier | 3 | 0,170 |
+
+L'ajout du type de quartier n'a pas amélioré le score de silhouette. Nous avons donc conservé la première méthode, qui donne le meilleur résultat.
+
+Le type de quartier a néanmoins été utilisé pour mieux interpréter les groupes obtenus.
+
+## Conclusion de la question 7
+
+Les 140 stations du réseau City Cycle ne fonctionnent pas toutes de la même manière. Notre analyse a permis d'identifier **3 grands profils de stations** : celles des quartiers de bureaux, celles proches des gares et celles des quartiers résidentiels.
+
+Chaque groupe possède des caractéristiques différentes en matière de capacité, d'altitude, d'activité et d'interventions.
+
+Cette classification permet de mieux comprendre le fonctionnement du réseau et montre qu'il serait intéressant d'adapter la gestion des stations selon leurs caractéristiques.
+
+Cependant, le score de silhouette de 0,189 reste faible. Les groupes ne sont donc pas parfaitement séparés et cette classification doit être considérée comme une première typologie exploratoire.
+
+Pour reproduire cette analyse :
+
+```bash
+python3 src/q7_typologie_stations.py
+```
