@@ -470,6 +470,9 @@ On remarque que les besoins ne sont pas les mêmes selon les stations :
 Cette analyse montre que les déséquilibres changent selon le type de station et l'heure. Il serait donc intéressant d'adapter le rééquilibrage en fonction de ces périodes, par exemple en apportant des vélos dans les zones résidentielles avant les heures où les départs sont nombreux.
 
 Cependant, pour savoir exactement combien de vélos déplacer, il faudrait aussi connaître le nombre de vélos disponibles dans chaque station.
+Pour relancer l'analyse et obtenir les résultats
+python src/q8_reequilibrage.py
+
 ### Question 9 : Où faudrait-il ajouter des stations pour mieux répondre aux besoins des utilisateurs ?
 
 Pour cette question, nous avons créé des cartes pour visualiser les stations et comparer les départs et les arrivées selon les quartiers. Nous avons étudié quatre types de zones : les bureaux, les quartiers résidentiels, les universités et les gares.
@@ -494,3 +497,6 @@ Les universités ont le plus grand nombre de trajets par station en moyenne, ave
 Cette analyse permet de mieux comprendre les besoins selon les quartiers. Les zones de bureaux ont le volume de trajets le plus élevé, tandis que les universités présentent une activité importante par station.
 
 Ces résultats peut aider à réfléchir à l'amélioration du réseau Cependant, pour décider exactement où installer de nouvelles stations, il faudrait aussi étudier les zones qui sont encore mal desservies et les emplacements disponibles.
+Pour relancer l'analyse et obtenir les résultats
+python src/q9_carte_stations.py
+python src/q9_comparaison.py
