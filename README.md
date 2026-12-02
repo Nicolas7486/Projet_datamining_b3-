@@ -57,6 +57,43 @@ Pour les heures de pointe, on observe deux pics : le premier c'est un le matin v
 
 En conclusion, la maintenance devrait se concentrer sur les gares, et éviter les heures de pointe (7 h à 9 h et 15 h à 18 h) pour ne pas gêner les usagers.
 
+### Question 2 : Qu’est-ce qui pèse le plus sur l’usage du service, la météo, le jour ou l’emplacement ?
+
+#### Ce qu’on a mesuré
+
+On a mesuré l’usage par le **nombre de départs**, toutes heures confondues. Dans les fichiers nettoyés, on a compté **700 départs** et construit une ligne pour chaque combinaison des **140 stations** et des **7 jours de la semaine**, soit 980 lignes. On a gardé les combinaisons sans départ observé avec une valeur de zéro. Une durée ou une distance manquante ne nous empêche pas de compter un départ si son jour et sa station sont renseignés. Les trajets n’étant pas datés, les chiffres correspondent aux volumes cumulés dans l’échantillon pour chaque catégorie de jour.
+
+#### Ce qu’on observe dans les données
+
+| Jour | Lun. | Mar. | Mer. | Jeu. | Ven. | Sam. | Dim. |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Départs | 119 | 117 | 118 | 99 | 106 | 69 | 72 |
+
+Les trois premiers jours de la semaine dépassent chacun 115 départs, tandis que le samedi et le dimanche restent autour de 70. Pour comparer les quartiers, on a divisé leur total par leur nombre de stations. Sur l’ensemble des jours, on observe **5,39 départs par station** dans les quartiers de bureaux et **5,34** dans les quartiers universitaires, contre **4,56** dans les quartiers résidentiels et **4,38** dans les gares. Cela donne une première idée des écarts sans avantager les quartiers qui ont le plus de stations.
+
+#### Quel facteur aide le plus à prévoir les départs ?
+
+On a choisi la **régression linéaire** pour comparer trois modèles sur la même cible, le nombre de départs par couple station–jour. Le premier utilise le jour, le deuxième le type de quartier et le troisième les deux. On compare leurs erreurs à celles d’une prévision simple qui utilise la moyenne des départs des stations d’entraînement. On a gardé les sept lignes d’une station dans le même groupe de validation. Cela permet de tester les modèles sur des stations qui n’ont pas servi à l’ajustement.
+
+| Modèle | Erreur absolue moyenne | RMSE |
+| --- | ---: | ---: |
+| Moyenne de référence | 0,7259 | 0,8706 |
+| Jour seul | 0,7058 | **0,8636** |
+| Type de quartier seul | 0,7218 | 0,8709 |
+| Jour et type de quartier | **0,7017** | 0,8639 |
+
+Le **jour de la semaine** apporte plus d’information que le type de quartier dans les modèles testés. Ajouter le quartier au jour réduit légèrement l’erreur absolue moyenne, mais la RMSE change à peine. Le gain sur la moyenne de référence reste faible. On utiliserait donc surtout le jour pour établir un premier profil de fréquentation, avec le quartier comme indication complémentaire.
+
+#### Ce qu’on peut dire sur la météo
+
+Sur les 700 départs, **165 ont eu lieu sous la pluie**, soit environ **24 %**. La météo est renseignée pour les trajets effectués. On ne sait pas combien de créneaux étaient pluvieux, notamment ceux sans départ. Ce chiffre décrit donc les départs observés. Il ne permet pas de mesurer l’effet de la pluie sur l’usage ou de classer la météo avec le jour et le quartier. L’[analyse de la durée des trajets](src/q2_meteo_jour_lieu.py) apporte un complément sur les trajets déjà effectués.
+
+Pour reproduire les tableaux depuis la racine du dépôt il faut lancer la commande suivante.
+
+```powershell
+python src/q2_frequentation.py
+```
+
 ### Question 3 : Combien de trajets partiront de chaque station demain à 8 h ?
 
 Nous avons pris « demain » comme un jour cible à choisir. Pour illustrer la prévision, nous avons retenu un mardi et un samedi. Le fichier des trajets indique le jour de la semaine et l’heure de départ. Comme il ne précise ni les dates ni le nombre de semaines couvertes, nos estimations restent à l’échelle de l’échantillon.
