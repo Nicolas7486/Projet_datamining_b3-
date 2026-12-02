@@ -57,6 +57,8 @@ Pour les heures de pointe, on observe deux pics : le premier c'est un le matin v
 
 En conclusion, la maintenance devrait se concentrer sur les gares, et éviter les heures de pointe (7 h à 9 h et 15 h à 18 h) pour ne pas gêner les usagers.
 
+[Graphique des départs par heure](resultats/departs_par_heure.png)
+
 ### Question 2 : Qu’est-ce qui pèse le plus sur l’usage du service, la météo, le jour ou l’emplacement ?
 
 #### Ce qu’on a mesuré
@@ -112,8 +114,8 @@ Pour passer du réseau aux stations, nous multiplions le total estimé par la pa
 
 | Jour cible | Départs observés à 8 h | Total estimé à 8 h | Résultats par station |
 | --- | ---: | ---: | --- |
-| Mardi | 11 | 10 | [CSV du mardi](resultats_q3_mardi.csv) |
-| Samedi | 4 | 5,5 | [CSV du samedi](resultats_q3_samedi.csv) |
+| Mardi | 11 | 10 | [CSV du mardi](resultats/resultats_q3_mardi.csv) |
+| Samedi | 4 | 5,5 | [CSV du samedi](resultats/resultats_q3_samedi.csv) |
 
 La somme des 140 lignes de chaque CSV retrouve bien le total estimé. Le modèle sous-estime le mardi d’un départ et surestime le samedi de 1,5 départ. Le mardi et le samedi entrent tous deux dans le calcul des moyennes de leur groupe. Ces écarts montrent l’effet du regroupement sur ces deux exemples.
 
@@ -126,8 +128,8 @@ Pour avoir une idée de l’erreur sur le réseau, nous avons retiré chaque cat
 Pour reproduire les deux CSV depuis la racine du dépôt, avec Python et pandas, utiliser PowerShell.
 
 ```powershell
-python src/q3_prevision_departs.py mar | Set-Content -Encoding utf8 resultats_q3_mardi.csv
-python src/q3_prevision_departs.py sam | Set-Content -Encoding utf8 resultats_q3_samedi.csv
+python src/q3_prevision_departs.py mar | Set-Content -Encoding utf8 resultats/resultats_q3_mardi.csv
+python src/q3_prevision_departs.py sam | Set-Content -Encoding utf8 resultats/resultats_q3_samedi.csv
 ```
 
 L’option `--evaluation` affiche aussi les erreurs sur le total réseau.
@@ -142,9 +144,9 @@ Pour tester le samedi, on a mis de côté tous les trajets marqués `sam`. On a 
 
 #### Résultats à 8 h
 
-Le [CSV des résultats de la Q4](resultats_q4.csv) contient les sept essais, avec les erreurs sur le réseau et l’erreur moyenne par station.
+Le [CSV des résultats de la Q4](resultats/resultats_q4.csv) contient les sept essais, avec les erreurs sur le réseau et l’erreur moyenne par station.
 
-![Départs observés et prévus à 8 h pour chaque jour, avec le week-end mis en évidence.](departs_q4_observes_prevus.png)
+![Départs observés et prévus à 8 h pour chaque jour, avec le week-end mis en évidence.](resultats/departs_q4_observes_prevus.png)
 
 | Jour retiré | Départs observés | Départs estimés | Erreur absolue du modèle | Erreur absolue de la moyenne globale | Stations actives estimées à zéro |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -169,7 +171,7 @@ Ce constat porte sur le samedi et le dimanche. Sans dates ni indication sur les 
 Pour exporter les sept essais depuis la racine du dépôt, avec Python et pandas, utiliser PowerShell.
 
 ```powershell
-python src/q4_evaluation_prevision.py | Set-Content -Encoding utf8 resultats_q4.csv
+python src/q4_evaluation_prevision.py | Set-Content -Encoding utf8 resultats/resultats_q4.csv
 ```
 
 Pour régénérer le graphique à partir du CSV, lancer le script Python avec pandas et Matplotlib installés dans l'envrionnement.

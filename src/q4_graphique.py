@@ -4,13 +4,13 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 
-RACINE = Path(__file__).resolve().parents[1]
+RESULTATS = Path(__file__).resolve().parents[1] / "resultats"
 JOURS = {"lun": "Lun.", "mar": "Mar.", "mer": "Mer.", "jeu": "Jeu.",
          "ven": "Ven.", "sam": "Sam.", "dim": "Dim."}
 
 
 def main():
-    resultats = pd.read_csv(RACINE / "resultats_q4.csv").set_index("jour").loc[list(JOURS)]
+    resultats = pd.read_csv(RESULTATS / "resultats_q4.csv").set_index("jour").loc[list(JOURS)]
     positions = range(len(resultats))
     largeur = 0.36
     figure, axe = plt.subplots(figsize=(10, 5.5), layout="constrained")
@@ -34,7 +34,7 @@ def main():
     axe.set_axisbelow(True)
     axe.grid(axis="y", alpha=0.25)
     axe.legend(loc="upper left", ncol=3, frameon=False)
-    figure.savefig(RACINE / "departs_q4_observes_prevus.png", dpi=160)
+    figure.savefig(RESULTATS / "departs_q4_observes_prevus.png", dpi=160)
     plt.close(figure)
 
 

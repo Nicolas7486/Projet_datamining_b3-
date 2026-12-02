@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 # Le script est dans src/, les CSV nettoyés dans data/processed/
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DOSSIER = os.path.join(RACINE, "data", "processed")
+RESULTATS = os.path.join(RACINE, "resultats")
 
 stations = pd.read_csv(os.path.join(DOSSIER, "stations_propres.csv"))
 trajets = pd.read_csv(os.path.join(DOSSIER, "trajets_propres.csv"))
@@ -34,5 +35,6 @@ departs_par_heure = trajets.groupby("heure").size()
 print(departs_par_heure)
 departs_par_heure.plot(kind="bar")
 plt.title("Départs par heure")
-plt.savefig(os.path.join(RACINE, "departs_par_heure.png"))
+os.makedirs(RESULTATS, exist_ok=True)
+plt.savefig(os.path.join(RESULTATS, "departs_par_heure.png"))
 plt.show()
