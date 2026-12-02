@@ -135,18 +135,33 @@ else:
 
         couts = [2, 5, 10, 15, 20, 30]
         meilleurs = []
+        tableau_rentabilite = []
 
         for cout in couts:
             gain = taux_succes * valeur_abonne * cumul - cout * nb_contactes
 
             meilleur_nombre = np.argmax(gain) + 1
             meilleurs.append(meilleur_nombre)
+            meilleur_gain = gain.max()
+            tableau_rentabilite.append({
+                "cout_contact_eur": cout,
+                "contacts_optimaux": meilleur_nombre,
+                "gain_net_simule_eur": meilleur_gain,
+                "valeur_abonne_hypothese_eur": valeur_abonne,
+                "taux_succes_hypothese": taux_succes,
+            })
 
             print(
                 "Coût :", cout, "€ |",
                 "Abonnés à contacter :", meilleur_nombre, "|",
-                "Gain net :", round(gain.max()), "€"
+                "Gain net :", round(meilleur_gain), "€"
             )
+
+        dossier_tableaux = dossier_resultats / "questions"
+        dossier_tableaux.mkdir(exist_ok=True)
+        pd.DataFrame(tableau_rentabilite).to_csv(
+            dossier_tableaux / "q6_simulation_rentabilite.csv", index=False
+        )
 
         cout_max = (
             taux_succes * valeur_abonne * cumul[n_50 - 1] / n_50
