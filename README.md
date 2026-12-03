@@ -529,3 +529,27 @@ Les **quartiers de bureaux** concentrent le plus de flux. Les **quartiers univer
 python src/q9_carte_stations.py
 python src/q9_comparaison.py
 ```
+
+## Synthèse pour la collectivité
+
+On propose de préparer **deux ouvertures pilotes**, d’adapter les tournées aux besoins des stations et de mesurer la disponibilité aux heures clés avant d’étendre le plan.
+
+### Stations à ouvrir
+
+On propose de rechercher **un emplacement dans un quartier de bureaux** et **un emplacement dans un quartier universitaire**. Les bureaux concentrent **525 départs et arrivées cumulés** dans l’échantillon, le volume le plus élevé. Les zones universitaires ont le plus de flux par station (**10,69**, contre **10,29** dans les bureaux). Dans chacune de ces zones, on chercherait un emplacement mal couvert à pied et on vérifierait la demande sur place avant de valider l’ouverture. La carte montre la couverture actuelle. Les trajets enregistrés entre les stations existantes ne suffisent pas à choisir une adresse précise.
+
+![Carte des stations existantes par type de quartier](resultats/questions/q9_carte_stations.png)
+
+### Politique de rééquilibrage
+
+| Quand | Décision proposée | Ce qu’on a observé |
+| --- | --- | --- |
+| Avant 8 h | Vérifier les vélos disponibles, en priorité dans les stations proches des gares. Le week-end, décider des interventions à partir du stock constaté. | On observe 61 départs à 8 h sur le réseau. Sur les essais du samedi et du dimanche, la prévision donne zéro dans 8 des 11 cas où une station enregistre un départ. |
+| Autour de 13 h | Vérifier si des vélos peuvent être transférés des stations du groupe bureaux vers celles du groupe résidentiel, selon le stock et les places libres. | Les flux associés à ce créneau donnent un solde de **+10** pour le groupe bureaux et de **−8** pour le groupe résidentiel. |
+| Autour de 19 h | Libérer des places dans les stations du groupe gares qui approchent de la saturation. | Les flux associés à ce créneau donnent un solde de **+6** dans ce groupe. |
+
+![Départs et arrivées par créneau pour le groupe résidentiel](resultats/questions/q8_cluster_2.png)
+
+### Objectif de disponibilité
+
+Pour le pilote, on propose que **95 % des contrôles** aux heures clés trouvent **au moins un vélo à emprunter et une place libre pour le rendre**. On contrôlerait les mêmes stations à **8 h, 13 h, 16 h et 19 h**, en semaine et le week-end. On mesurerait d’abord le niveau de départ, puis on comparerait les résultats après la mise en place des nouvelles tournées. On suivrait aussi séparément les stations vides et les stations pleines pour savoir où ajuster les tournées. Les 95 % sont une **cible proposée**. Les données de trajets ne donnent pas le niveau actuel de disponibilité.
